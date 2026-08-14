@@ -26,11 +26,19 @@ Si no agregas el dominio, el login mostrará el error *"Este dominio no está au
 
 ## 3. Preparar tus plantillas de Word (.docx)
 
-En **Plantillas** dentro del sistema, sube dos archivos `.docx`: uno para el
-Certificado de Estudios y otro para el Certificado de Conducta. Dentro de cada
-Word, escribe los marcadores **tal cual** (con las llaves) donde quieras que
-aparezca cada dato. Usa el mismo tipo de letra, tamaño y color que quieras que
-tenga el texto final — el sistema solo reemplaza el texto, respeta el formato.
+El sistema maneja **tres niveles educativos**, cada uno con su propio par de
+plantillas (Estudios y Conducta) — seis archivos `.docx` en total:
+
+- **Sexto Grado**
+- **III Ciclo** (7°, 8° y 9° grado)
+- **Educación Media** (10° y 11° grado para Bachillerato en Ciencias y
+  Humanidades — BCH; hasta 12° si es Bachillerato Técnico Profesional — BTP)
+
+En **Plantillas**, elige la pestaña del nivel correspondiente y sube ahí sus
+dos certificados. Dentro de cada Word, escribe los marcadores **tal cual**
+(con las llaves) donde quieras que aparezca cada dato. Usa el mismo tipo de
+letra, tamaño y color que quieras que tenga el texto final — el sistema solo
+reemplaza el texto, respeta el formato.
 
 **Certificado de Estudios:**
 ```
@@ -67,16 +75,28 @@ por cada materia del estudiante.
 ## 5. Generar certificados
 
 En **Generar certificados**:
-1. Elige el tipo (Estudios, Conducta, o ambos).
-2. Elige el alcance: un estudiante individual, o un grado + sección + modalidad completos.
-3. Pulsa "Generar y descargar". Si es un solo archivo, descarga el `.docx`
+1. Elige el **nivel educativo** (Sexto Grado, III Ciclo o Educación Media) —
+   esto determina qué par de plantillas se usa y filtra la lista de estudiantes a ese nivel.
+2. Elige el tipo (Estudios, Conducta, o ambos).
+3. Elige el alcance: un estudiante individual, o un grado + sección + modalidad
+   completos (dentro del nivel elegido).
+4. Pulsa "Generar y descargar". Si es un solo archivo, descarga el `.docx`
    directamente; si son varios, se agrupan en un `.zip`.
+
+> **Nota:** si un estudiante quedó registrado con un grado que no pertenece a
+> ninguno de los tres niveles (por ejemplo 1° a 5°), no aparecerá en ningún
+> nivel al generar certificados — el sistema solo cubre Sexto Grado, III Ciclo
+> y Educación Media.
 
 ## Notas técnicas
 
-- Librerías usadas (cargadas desde CDN en `dashboard.html`): SheetJS (`xlsx`)
-  para leer/escribir Excel, `docxtemplater` + `PizZip` para rellenar las
-  plantillas Word, `JSZip` y `FileSaver` para empaquetar y descargar.
+- Librerías usadas: SheetJS (`xlsx`), `PizZip`, `JSZip` y `FileSaver` se cargan
+  desde CDN (unpkg) en `dashboard.html`. **`docxtemplater` se sirve localmente**
+  desde `js/vendor/docxtemplater.browser.min.js`: el paquete oficial en npm no
+  publica un bundle listo para `<script>` (su archivo principal usa `require()`
+  de Node y se rompe en el navegador), así que ese archivo es un bundle propio
+  generado con esbuild a partir de `docxtemplater@3.69.3`. No lo borres ni lo
+  muevas de esa carpeta.
 - Como todo corre en el navegador del usuario, **los datos no salen de esa
   computadora** (salvo el nombre/correo/foto que Google entrega al iniciar sesión).
   Cada navegador/dispositivo tiene su propia base de datos local — no hay

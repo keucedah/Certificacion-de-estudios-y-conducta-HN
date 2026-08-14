@@ -3,7 +3,7 @@
 // No se envía información a ningún servidor externo (excepto el login de Google).
 
 const DB_NAME = "CertificadosHondurasDB";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -33,9 +33,13 @@ export function abrirDB() {
         db.createObjectStore("config", { keyPath: "key" });
       }
 
-      if (!db.objectStoreNames.contains("plantillas")) {
-        db.createObjectStore("plantillas", { keyPath: "tipo" });
+      // v2: las plantillas ahora se organizan por nivel educativo (sexto,
+      // tercer_ciclo, media) además del tipo (estudios, conducta), así que el
+      // almacén se recrea con una clave compuesta "nivel__tipo".
+      if (db.objectStoreNames.contains("plantillas")) {
+        db.deleteObjectStore("plantillas");
       }
+      db.createObjectStore("plantillas", { keyPath: "clave" });
     };
 
     request.onsuccess = (evento) => resolve(evento.target.result);
@@ -138,16 +142,23 @@ export function obtenerConfigCentro() {
   );
 }
 
-// ---------------- Plantillas .docx ----------------
+// ---------------- Plantillas .docx (por nivel educativo + tipo) ----------------
+
+function clavePlantilla(nivel, tipo) {
+  return `${nivel}__${tipo}`;
+}
 
 /**
- * Guarda una plantilla .docx.
+ * Guarda una plantilla .docx para un nivel y tipo específicos.
+ * @param {"sexto"|"tercer_ciclo"|"media"} nivel
  * @param {"estudios"|"conducta"} tipo
  * @param {{nombreArchivo:string, arrayBuffer:ArrayBuffer}} datos
  */
-export function guardarPlantilla(tipo, datos) {
+export function guardarPlantilla(nivel, tipo, datos) {
   return ejecutarTx("plantillas", "readwrite", (store) =>
     store.put({
+      clave: clavePlantilla(nivel, tipo),
+      nivel,
       tipo,
       nombreArchivo: datos.nombreArchivo,
       arrayBuffer: datos.arrayBuffer,
@@ -156,18 +167,18 @@ export function guardarPlantilla(tipo, datos) {
   );
 }
 
-export function obtenerPlantilla(tipo) {
+export function obtenerPlantilla(nivel, tipo) {
   return abrirDB().then(
     (db) =>
       new Promise((resolve, reject) => {
         const tx = db.transaction("plantillas", "readonly");
-        const req = tx.objectStore("plantillas").get(tipo);
+        const req = tx.objectStore("plantillas").get(clavePlantilla(nivel, tipo));
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => reject(req.error);
       })
   );
 }
 
-export function eliminarPlantilla(tipo) {
-  return ejecutarTx("plantillas", "readwrite", (store) => store.delete(tipo));
+export function eliminarPlantilla(nivel, tipo) {
+  return ejecutarTx("plantillas", "readwrite", (store) => store.delete(clavePlantilla(nivel, tipo)));
 }

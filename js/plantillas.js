@@ -1,11 +1,41 @@
 // js/plantillas.js
-// Permite subir, reemplazar y quitar las dos plantillas .docx (Estudios y Conducta)
-// que el sistema usará como base para generar los certificados.
+// Permite subir, reemplazar y quitar las plantillas .docx, organizadas por
+// nivel educativo (Sexto Grado / III Ciclo / Educación Media) y tipo
+// (Certificado de Estudios / Certificado de Conducta) — seis plantillas en total.
 
 import { guardarPlantilla, obtenerPlantilla, eliminarPlantilla } from "./db.js";
 import { mostrarToast, confirmarAccion } from "./utils.js";
+import { NIVELES } from "./niveles.js";
 
-const TIPOS = ["estudios", "conducta"];
+const TIPOS = [
+  {
+    id: "estudios",
+    etiqueta: "Certificado de Estudios",
+    marcadores: [
+      "{nombre_completo}", "{grado}", "{seccion}", "{modalidad}", "{anio_lectivo}",
+      "{centro_educativo}", "{municipio}", "{departamento}", "{director}", "{fecha_emision}",
+    ],
+    marcadorTabla: "{#materias} {nombre_materia} — {nota} {/materias}",
+  },
+  {
+    id: "conducta",
+    etiqueta: "Certificado de Conducta",
+    marcadores: [
+      "{nombre_completo}", "{grado}", "{seccion}", "{modalidad}", "{anio_lectivo}",
+      "{centro_educativo}", "{director}", "{fecha_emision}",
+      "{puntualidad}", "{espiritu_trabajo}", "{orden_presentacion}", "{sociabilidad}", "{moralidad}",
+    ],
+    marcadorTabla: null,
+  },
+];
+
+let nivelActivo = NIVELES[0].id;
+
+const idInput = (nivel, tipo) => `input-plantilla-${nivel}-${tipo}`;
+const idNombre = (nivel, tipo) => `plantilla-${nivel}-${tipo}-nombre`;
+const idFecha = (nivel, tipo) => `plantilla-${nivel}-${tipo}-fecha`;
+const idEstado = (nivel, tipo) => `plantilla-${nivel}-${tipo}-estado`;
+const idQuitar = (nivel, tipo) => `btn-quitar-plantilla-${nivel}-${tipo}`;
 
 function leerArchivoComoArrayBuffer(file) {
   return new Promise((resolve, reject) => {
@@ -25,12 +55,13 @@ function validarDocx(file) {
   return nombreValido && tipoValido;
 }
 
-async function renderizarEstadoPlantilla(tipo) {
-  const plantilla = await obtenerPlantilla(tipo);
-  const nombreEl = document.getElementById(`plantilla-${tipo}-nombre`);
-  const fechaEl = document.getElementById(`plantilla-${tipo}-fecha`);
-  const estadoEl = document.getElementById(`plantilla-${tipo}-estado`);
-  const btnQuitar = document.getElementById(`btn-quitar-plantilla-${tipo}`);
+async function renderizarEstadoPlantilla(nivel, tipo) {
+  const plantilla = await obtenerPlantilla(nivel, tipo);
+  const nombreEl = document.getElementById(idNombre(nivel, tipo));
+  const fechaEl = document.getElementById(idFecha(nivel, tipo));
+  const estadoEl = document.getElementById(idEstado(nivel, tipo));
+  const btnQuitar = document.getElementById(idQuitar(nivel, tipo));
+  if (!nombreEl) return;
 
   if (plantilla) {
     nombreEl.textContent = plantilla.nombreArchivo;
@@ -51,19 +82,18 @@ async function renderizarEstadoPlantilla(tipo) {
   }
 }
 
-async function manejarSubida(tipo, file) {
+async function manejarSubida(nivel, tipo, file) {
   if (!validarDocx(file)) {
     mostrarToast("El archivo debe ser un documento Word (.docx).", "error");
     return;
   }
   try {
     const arrayBuffer = await leerArchivoComoArrayBuffer(file);
-    await guardarPlantilla(tipo, { nombreArchivo: file.name, arrayBuffer });
-    mostrarToast(
-      `Plantilla de ${tipo === "estudios" ? "Certificado de Estudios" : "Certificado de Conducta"} guardada.`,
-      "exito"
-    );
-    await renderizarEstadoPlantilla(tipo);
+    await guardarPlantilla(nivel, tipo, { nombreArchivo: file.name, arrayBuffer });
+    const infoTipo = TIPOS.find((t) => t.id === tipo);
+    const infoNivel = NIVELES.find((n) => n.id === nivel);
+    mostrarToast(`${infoTipo.etiqueta} de ${infoNivel.etiqueta} guardado.`, "exito");
+    await renderizarEstadoPlantilla(nivel, tipo);
     document.dispatchEvent(new CustomEvent("plantillas-actualizadas"));
   } catch (err) {
     console.error(err);
@@ -71,25 +101,103 @@ async function manejarSubida(tipo, file) {
   }
 }
 
-async function manejarQuitar(tipo) {
-  if (!confirmarAccion("¿Quitar esta plantilla? Tendrás que volver a subirla para generar certificados de este tipo.")) return;
-  await eliminarPlantilla(tipo);
+async function manejarQuitar(nivel, tipo) {
+  if (!confirmarAccion("¿Quitar esta plantilla? Tendrás que volver a subirla para generar certificados de este tipo y nivel.")) return;
+  await eliminarPlantilla(nivel, tipo);
   mostrarToast("Plantilla eliminada.", "info");
-  await renderizarEstadoPlantilla(tipo);
+  await renderizarEstadoPlantilla(nivel, tipo);
   document.dispatchEvent(new CustomEvent("plantillas-actualizadas"));
 }
 
-export function inicializarModuloPlantillas() {
-  TIPOS.forEach((tipo) => {
-    const input = document.getElementById(`input-plantilla-${tipo}`);
-    input?.addEventListener("change", (evento) => {
-      const file = evento.target.files[0];
-      if (file) manejarSubida(tipo, file);
-      evento.target.value = "";
-    });
+// ---------- Construcción de la interfaz (pestañas por nivel) ----------
 
-    document.getElementById(`btn-quitar-plantilla-${tipo}`)?.addEventListener("click", () => manejarQuitar(tipo));
+function tarjetaHtml(nivel, tipoInfo) {
+  const marcadoresHtml = tipoInfo.marcadores.map((m) => `<li>${m}</li>`).join("");
+  const tablaHtml = tipoInfo.marcadorTabla
+    ? `<li style="grid-column:1/-1;">${tipoInfo.marcadorTabla}</li>`
+    : "";
+  return `
+    <div class="tarjeta tarjeta-plantilla">
+      <div class="tarjeta-plantilla-encabezado">
+        <h2 class="tarjeta-titulo">${tipoInfo.etiqueta}</h2>
+        <span class="etiqueta etiqueta--pendiente" id="${idEstado(nivel, tipoInfo.id)}">Pendiente</span>
+      </div>
 
-    renderizarEstadoPlantilla(tipo);
+      <div class="plantilla-info">
+        <span class="plantilla-icono">▤</span>
+        <div class="plantilla-info-texto">
+          <strong id="${idNombre(nivel, tipoInfo.id)}">Ninguna plantilla subida todavía</strong>
+          <span id="${idFecha(nivel, tipoInfo.id)}"></span>
+        </div>
+      </div>
+
+      <div class="acciones-form" style="margin:0;">
+        <div class="input-file-envoltorio">
+          <button class="btn btn--primario" type="button">Subir / reemplazar .docx</button>
+          <input type="file" id="${idInput(nivel, tipoInfo.id)}" accept=".docx" />
+        </div>
+        <button class="btn btn--secundario is-hidden" id="${idQuitar(nivel, tipoInfo.id)}" type="button">Quitar</button>
+      </div>
+
+      <div>
+        <p class="tarjeta-subtitulo" style="margin-bottom:8px;">Marcadores disponibles:</p>
+        <ul class="lista-marcadores">${marcadoresHtml}${tablaHtml}</ul>
+      </div>
+    </div>`;
+}
+
+function renderTabs() {
+  const contenedor = document.getElementById("tabs-nivel-plantillas");
+  if (!contenedor) return;
+  contenedor.innerHTML = NIVELES.map(
+    (n) => `<button type="button" class="tab-nivel ${n.id === nivelActivo ? "is-activo" : ""}" data-nivel="${n.id}">${n.etiqueta}</button>`
+  ).join("");
+
+  contenedor.querySelectorAll(".tab-nivel").forEach((btn) => {
+    btn.addEventListener("click", () => cambiarNivelActivo(btn.dataset.nivel));
   });
+}
+
+function cambiarNivelActivo(nuevoNivel) {
+  nivelActivo = nuevoNivel;
+  document.querySelectorAll("#tabs-nivel-plantillas .tab-nivel").forEach((btn) => {
+    btn.classList.toggle("is-activo", btn.dataset.nivel === nivelActivo);
+  });
+  NIVELES.forEach((n) => {
+    document.getElementById(`panel-nivel-${n.id}`)?.classList.toggle("is-hidden", n.id !== nivelActivo);
+  });
+}
+
+function renderPaneles() {
+  const contenedor = document.getElementById("paneles-nivel-plantillas");
+  if (!contenedor) return;
+
+  contenedor.innerHTML = NIVELES.map(
+    (n) => `
+    <div class="panel-nivel-plantilla ${n.id === nivelActivo ? "" : "is-hidden"}" id="panel-nivel-${n.id}">
+      <p class="tarjeta-subtitulo" style="margin:-6px 0 16px;">${n.descripcion}</p>
+      <div class="grid-plantillas">
+        ${tarjetaHtml(n.id, TIPOS[0])}
+        ${tarjetaHtml(n.id, TIPOS[1])}
+      </div>
+    </div>`
+  ).join("");
+
+  NIVELES.forEach((n) => {
+    TIPOS.forEach((t) => {
+      const input = document.getElementById(idInput(n.id, t.id));
+      input?.addEventListener("change", (evento) => {
+        const file = evento.target.files[0];
+        if (file) manejarSubida(n.id, t.id, file);
+        evento.target.value = "";
+      });
+      document.getElementById(idQuitar(n.id, t.id))?.addEventListener("click", () => manejarQuitar(n.id, t.id));
+      renderizarEstadoPlantilla(n.id, t.id);
+    });
+  });
+}
+
+export function inicializarModuloPlantillas() {
+  renderTabs();
+  renderPaneles();
 }

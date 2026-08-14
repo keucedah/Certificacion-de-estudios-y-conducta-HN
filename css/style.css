@@ -308,8 +308,11 @@ button { font-family: inherit; cursor: pointer; }
   margin-bottom: 18px;
   border-bottom: 1px solid rgba(238, 242, 240, 0.14);
 }
-.sidebar-marca .marca-nombre { font-size: 14.5px; }
-.sidebar-marca .marca-nombre small { font-size: 10px; }
+.sidebar-marca .marca-nombre {
+  font-size: 12.5px;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
 
 .nav-principal {
   list-style: none;
@@ -680,6 +683,31 @@ table.tabla-datos tbody tr:hover { background: var(--color-surface-alt); }
 .etiqueta--exito { background: var(--color-success-soft); color: var(--color-success); }
 .etiqueta--pendiente { background: var(--color-accent-soft); color: var(--color-accent-dark); }
 .etiqueta--error { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* ---------- Pestañas de nivel educativo (Plantillas) ---------- */
+
+.tabs-nivel {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.tab-nivel {
+  background: var(--color-surface-alt);
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radio-s);
+  padding: 10px 20px;
+  font-size: 13.8px;
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  transition: border-color var(--transicion), background var(--transicion), color var(--transicion);
+}
+.tab-nivel.is-activo {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+}
+.panel-nivel-plantilla { margin-bottom: 4px; }
 
 /* ---------- Plantillas (subida .docx) ---------- */
 

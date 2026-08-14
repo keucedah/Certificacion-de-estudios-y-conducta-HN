@@ -20,8 +20,7 @@
           </svg>
         </span>
         <div class="marca-nombre">
-          Certificaciones
-          <small>Sistema Educativo · HN</small>
+          CERTIFICACIONES DE ESTUDIO Y CONDUCTA HN
         </div>
       </div>
 
@@ -176,7 +175,7 @@
                 <option>1°</option><option>2°</option><option>3°</option>
                 <option>4°</option><option>5°</option><option>6°</option>
                 <option>7°</option><option>8°</option><option>9°</option>
-                <option>10°</option><option>11°</option>
+                <option>10°</option><option>11°</option><option>12°</option>
               </select>
             </div>
             <div class="campo">
@@ -188,9 +187,8 @@
               <select id="campo-modalidad" name="modalidad">
                 <option value="">Selecciona…</option>
                 <option>Educación Básica</option>
-                <option>Ciencias y Humanidades</option>
-                <option>Técnico Profesional</option>
-                <option>Bachillerato Técnico</option>
+                <option>Bachillerato en Ciencias y Humanidades (BCH)</option>
+                <option>Bachillerato Técnico Profesional (BTP)</option>
                 <option>Otra</option>
               </select>
             </div>
@@ -308,107 +306,18 @@
         <div class="vista-encabezado">
           <p class="eyebrow">Certificaciones</p>
           <h1>Plantillas de certificado (.docx)</h1>
-          <p>Sube tu propio formato de Word para cada tipo de certificado. El sistema reemplazará los marcadores por los datos de cada estudiante.</p>
+          <p>Sube tu propio formato de Word para cada nivel educativo y tipo de certificado. El sistema reemplazará los marcadores por los datos de cada estudiante.</p>
         </div>
 
         <div class="aviso" style="margin-bottom:20px;">
           <span>ⓘ</span>
           <div>
-            En Word, escribe los marcadores tal cual donde quieras que aparezca cada dato (por ejemplo <code>{nombre_completo}</code>). Para la tabla de notas, envuelve la fila repetible con <code>{#materias}</code> y <code>{/materias}</code>.
+            En Word, escribe los marcadores tal cual donde quieras que aparezca cada dato (por ejemplo <code>{nombre_completo}</code>). Para la tabla de notas, envuelve la fila repetible con <code>{#materias}</code> y <code>{/materias}</code>. Cada nivel tiene sus propias plantillas de Estudios y Conducta, así puedes usar un formato distinto para Sexto Grado, III Ciclo y Educación Media.
           </div>
         </div>
 
-        <div class="grid-plantillas">
-          <!-- Certificado de Estudios -->
-          <div class="tarjeta tarjeta-plantilla">
-            <div class="tarjeta-plantilla-encabezado">
-              <div>
-                <h2 class="tarjeta-titulo">Certificado de Estudios</h2>
-                <p class="tarjeta-subtitulo" style="margin-bottom:0;">Datos generales y tabla de notas.</p>
-              </div>
-              <span class="etiqueta etiqueta--pendiente" id="plantilla-estudios-estado">Pendiente</span>
-            </div>
-
-            <div class="plantilla-info">
-              <span class="plantilla-icono">▤</span>
-              <div class="plantilla-info-texto">
-                <strong id="plantilla-estudios-nombre">Ninguna plantilla subida todavía</strong>
-                <span id="plantilla-estudios-fecha"></span>
-              </div>
-            </div>
-
-            <div class="acciones-form" style="margin:0;">
-              <div class="input-file-envoltorio">
-                <button class="btn btn--primario" type="button">Subir / reemplazar .docx</button>
-                <input type="file" id="input-plantilla-estudios" accept=".docx" />
-              </div>
-              <button class="btn btn--secundario is-hidden" id="btn-quitar-plantilla-estudios" type="button">Quitar</button>
-            </div>
-
-            <div>
-              <p class="tarjeta-subtitulo" style="margin-bottom:8px;">Marcadores disponibles:</p>
-              <ul class="lista-marcadores">
-                <li>{nombre_completo}</li>
-                <li>{grado}</li>
-                <li>{seccion}</li>
-                <li>{modalidad}</li>
-                <li>{anio_lectivo}</li>
-                <li>{centro_educativo}</li>
-                <li>{municipio}</li>
-                <li>{departamento}</li>
-                <li>{director}</li>
-                <li>{fecha_emision}</li>
-                <li style="grid-column:1/-1;">{#materias}{nombre_materia} — {nota}{/materias}</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Certificado de Conducta -->
-          <div class="tarjeta tarjeta-plantilla">
-            <div class="tarjeta-plantilla-encabezado">
-              <div>
-                <h2 class="tarjeta-titulo">Certificado de Conducta</h2>
-                <p class="tarjeta-subtitulo" style="margin-bottom:0;">Datos generales y calificación de conducta.</p>
-              </div>
-              <span class="etiqueta etiqueta--pendiente" id="plantilla-conducta-estado">Pendiente</span>
-            </div>
-
-            <div class="plantilla-info">
-              <span class="plantilla-icono">▤</span>
-              <div class="plantilla-info-texto">
-                <strong id="plantilla-conducta-nombre">Ninguna plantilla subida todavía</strong>
-                <span id="plantilla-conducta-fecha"></span>
-              </div>
-            </div>
-
-            <div class="acciones-form" style="margin:0;">
-              <div class="input-file-envoltorio">
-                <button class="btn btn--primario" type="button">Subir / reemplazar .docx</button>
-                <input type="file" id="input-plantilla-conducta" accept=".docx" />
-              </div>
-              <button class="btn btn--secundario is-hidden" id="btn-quitar-plantilla-conducta" type="button">Quitar</button>
-            </div>
-
-            <div>
-              <p class="tarjeta-subtitulo" style="margin-bottom:8px;">Marcadores disponibles:</p>
-              <ul class="lista-marcadores">
-                <li>{nombre_completo}</li>
-                <li>{grado}</li>
-                <li>{seccion}</li>
-                <li>{modalidad}</li>
-                <li>{anio_lectivo}</li>
-                <li>{centro_educativo}</li>
-                <li>{director}</li>
-                <li>{fecha_emision}</li>
-                <li>{puntualidad}</li>
-                <li>{espiritu_trabajo}</li>
-                <li>{orden_presentacion}</li>
-                <li>{sociabilidad}</li>
-                <li>{moralidad}</li>
-              </ul>
-            </div>
-          </div>
-        </div>
+        <div class="tabs-nivel" id="tabs-nivel-plantillas"></div>
+        <div id="paneles-nivel-plantillas"></div>
       </section>
 
       <!-- ---------- GENERAR CERTIFICADOS ---------- -->
@@ -420,7 +329,13 @@
         </div>
 
         <div class="tarjeta">
-          <h2 class="tarjeta-titulo">1. Tipo de certificado</h2>
+          <h2 class="tarjeta-titulo">1. Nivel educativo</h2>
+          <p class="tarjeta-subtitulo">Define qué par de plantillas (Estudios / Conducta) se usará y filtra la lista de estudiantes a ese nivel.</p>
+          <div class="selector-modo" id="selector-nivel-generar"></div>
+        </div>
+
+        <div class="tarjeta">
+          <h2 class="tarjeta-titulo">2. Tipo de certificado</h2>
           <div class="chips-tipo">
             <label class="chip-checkbox">
               <input type="checkbox" id="chk-tipo-estudios" checked /> Certificado de Estudios
@@ -432,7 +347,7 @@
         </div>
 
         <div class="tarjeta">
-          <h2 class="tarjeta-titulo">2. Alcance</h2>
+          <h2 class="tarjeta-titulo">3. Alcance</h2>
           <div class="selector-modo">
             <button type="button" class="is-activo" data-modo-generacion="individual">Un estudiante</button>
             <button type="button" data-modo-generacion="masivo">Grado y sección completos</button>
@@ -443,6 +358,7 @@
               <label for="select-estudiante-individual">Estudiante</label>
               <select id="select-estudiante-individual"></select>
             </div>
+            <p class="conteo-masivo is-hidden" id="aviso-sin-estudiantes-individual">No hay estudiantes registrados en este nivel todavía.</p>
           </div>
 
           <div id="panel-modo-masivo" class="is-hidden">
@@ -465,7 +381,7 @@
         </div>
 
         <div class="tarjeta">
-          <h2 class="tarjeta-titulo">3. Generar</h2>
+          <h2 class="tarjeta-titulo">4. Generar</h2>
           <p class="tarjeta-subtitulo">Si es más de un archivo, se descargarán comprimidos en un .zip.</p>
           <button class="btn btn--acento btn--grande" id="btn-generar-certificados" type="button">⬇ Generar y descargar</button>
         </div>
@@ -512,11 +428,18 @@
   </div>
 
   <!-- Librerías de terceros (globales, cargadas antes de los módulos de la app) -->
+  <!-- xlsx, pizzip, jszip y file-saver sí publican un bundle de navegador válido en unpkg. -->
   <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://unpkg.com/pizzip@3.1.6/dist/pizzip.js"></script>
-  <script src="https://unpkg.com/docxtemplater@3.44.0/js/docxtemplater.js"></script>
+  <script src="https://unpkg.com/pizzip@3.2.0/dist/pizzip.min.js"></script>
   <script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://unpkg.com/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  <!--
+    docxtemplater NO publica un bundle listo para <script> en npm (su archivo
+    principal usa require() de CommonJS puro y se rompe en el navegador).
+    Por eso se incluye aquí un bundle propio, generado con esbuild a partir del
+    paquete oficial "docxtemplater" 3.69.3, servido localmente en vez de un CDN.
+  -->
+  <script src="js/vendor/docxtemplater.browser.min.js"></script>
 
   <!-- Módulos de la aplicación -->
   <script type="module" src="js/firebase-config.js"></script>
